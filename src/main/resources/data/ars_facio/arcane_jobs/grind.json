@@ -1,0 +1,8 @@
+{
+  "glyph": "ars_facio:glyph_grind",
+  "recipe_types": [
+    "createmetallurgy:grinding",
+    "vintage_grinder:polishing",
+    "create_enchantment_industry:grinding"
+  ]
+}

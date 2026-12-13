@@ -1,0 +1,22 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 55,
+  "inputs": [
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:water_essence"
+    },
+    {
+      "item": "create:spout"
+    },
+    {
+      "item": "create:item_drain"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "ars_facio:glyph_pour"
+  }
+}

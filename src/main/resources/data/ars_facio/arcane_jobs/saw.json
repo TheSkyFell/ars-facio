@@ -1,0 +1,8 @@
+{
+  "glyph": "ars_facio:glyph_saw",
+  "recipe_types": [
+    "create:cutting",
+    "sliceanddice:cutting",
+    "createdieselgenerators:wire_cutting"
+  ]
+}

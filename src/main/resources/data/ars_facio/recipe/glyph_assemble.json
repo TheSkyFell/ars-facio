@@ -1,0 +1,25 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 160,
+  "inputs": [
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "create:mechanical_crafter"
+    },
+    {
+      "item": "create:mechanical_crafter"
+    },
+    {
+      "item": "create:precision_mechanism"
+    },
+    {
+      "tag": "c:gems/source"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "ars_facio:glyph_assemble"
+  }
+}

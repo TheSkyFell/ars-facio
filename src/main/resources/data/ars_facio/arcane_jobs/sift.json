@@ -1,0 +1,6 @@
+{
+  "glyph": "ars_facio:glyph_sift",
+  "recipe_types": [
+    "createsifter:sifting"
+  ]
+}

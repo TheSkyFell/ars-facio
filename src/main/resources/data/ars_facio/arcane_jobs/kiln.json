@@ -1,0 +1,8 @@
+{
+  "glyph": "ars_facio:glyph_kiln",
+  "recipe_types": [
+    "tfmg:coking",
+    "tfmg:industrial_blasting",
+    "tfmg:hot_blast"
+  ]
+}

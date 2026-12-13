@@ -1,0 +1,6 @@
+{
+  "glyph": "ars_facio:glyph_cultivate",
+  "recipe_types": [
+    "create_cultivation:cultivating"
+  ]
+}

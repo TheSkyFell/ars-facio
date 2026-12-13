@@ -1,0 +1,7 @@
+{
+  "glyph": "ars_facio:glyph_hammer",
+  "recipe_types": [
+    "createdieselgenerators:hammering",
+    "dndesires:hydraulic_compacting"
+  ]
+}

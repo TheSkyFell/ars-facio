@@ -1,0 +1,9 @@
+{
+  "glyph": "ars_facio:glyph_charge",
+  "recipe_types": [
+    "createaddition:charging",
+    "create_new_age:energising",
+    "tfmg:polarizing",
+    "northstar:engraving"
+  ]
+}

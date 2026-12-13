@@ -1,0 +1,56 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/TheSkyFell/ars-facio/issues"
+
+[[mixins]]
+config="ars_facio.mixins.json"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://github.com/TheSkyFell/ars-facio"
+authors="${mod_authors}"
+credits="Made for the Create: Mint & Machine modpack"
+description='''
+Ars Nouveau glyphs that do the jobs of Create's machines and its add-ons' machines, with the machines' own recipes and no machine needed: saw, fill and drain, roll, charge, assemble, melt, cast, grind, sift, hammer, cultivate, distil, kiln and alchemy. Ars Technica's Whirl also gains the add-on fans (freezing, ending, sanding, seething, glooming, transmutation, channeling, starlight infusion and coloring).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Written against Ars Nouveau 5.14 and Create 6.0 (1.21.1).
+[[dependencies.${mod_id}]]
+    modId="ars_nouveau"
+    type="required"
+    versionRange="[5.14,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="required"
+    versionRange="[6.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Optional: its Whirl glyph gains the add-on fan pairings, and its Superheat augment supplies heat to Melt, Cast, Hammer and Distil.
+[[dependencies.${mod_id}]]
+    modId="ars_technica"
+    type="optional"
+    versionRange="[2.7,)"
+    ordering="AFTER"
+    side="BOTH"
+

@@ -1,0 +1,10 @@
+{
+  "glyph": "ars_facio:glyph_cast",
+  "recipe_types": [
+    "createmetallurgy:casting_in_table",
+    "createmetallurgy:casting_in_basin",
+    "tfmg:casting",
+    "createdieselgenerators:casting",
+    "createdieselgenerators:compression_molding"
+  ]
+}

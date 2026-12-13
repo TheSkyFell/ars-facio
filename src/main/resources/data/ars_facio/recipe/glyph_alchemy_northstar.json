@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "tfmg"
+          }
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "northstar"
+        }
+      ]
+    }
+  ],
+  "type": "ars_nouveau:glyph",
+  "exp": 160,
+  "inputs": [
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:conjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "northstar:electrolysis_machine"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "ars_facio:glyph_alchemy"
+  }
+}

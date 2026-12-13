@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mintmachine.facio.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "WhirlMixin",
+    "WhirlEntityMixin",
+    "WhirlProcessingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

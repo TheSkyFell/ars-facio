@@ -1,0 +1,9 @@
+{
+  "glyph": "ars_facio:glyph_distil",
+  "recipe_types": [
+    "tfmg:distillation",
+    "createdieselgenerators:distillation",
+    "createdieselgenerators:basin_fermenting",
+    "createdieselgenerators:bulk_fermenting"
+  ]
+}

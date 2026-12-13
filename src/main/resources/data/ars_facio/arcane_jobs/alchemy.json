@@ -1,0 +1,7 @@
+{
+  "glyph": "ars_facio:glyph_alchemy",
+  "recipe_types": [
+    "tfmg:vat",
+    "northstar:electrolysis"
+  ]
+}

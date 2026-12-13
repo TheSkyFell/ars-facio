@@ -1,0 +1,6 @@
+{
+  "glyph": "ars_facio:glyph_roll",
+  "recipe_types": [
+    "createaddition:rolling"
+  ]
+}

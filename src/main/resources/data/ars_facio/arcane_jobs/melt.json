@@ -1,0 +1,8 @@
+{
+  "glyph": "ars_facio:glyph_melt",
+  "recipe_types": [
+    "createmetallurgy:melting",
+    "createmetallurgy:alloying",
+    "createmetallurgy:bulk_melting"
+  ]
+}
