@@ -39,14 +39,24 @@ public final class FluidAccess {
         List<BlockPos> at = new ArrayList<>();
         Set<IFluidHandler> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         IFluidHandler main = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
-        if (main == null) main = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
-        if (main != null && seen.add(main)) { found.add(main); at.add(pos); }
+        if (main == null) {
+            main = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+        }
+        if (main != null && seen.add(main)) {
+            found.add(main);
+            at.add(pos);
+        }
         if (main != null) {
             for (Direction d : Direction.values()) {
                 BlockPos p = pos.relative(d);
                 IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, p, d.getOpposite());
-                if (h == null) h = level.getCapability(Capabilities.FluidHandler.BLOCK, p, null);
-                if (h != null && seen.add(h) && !sameContents(h, main)) { found.add(h); at.add(p); }
+                if (h == null) {
+                    h = level.getCapability(Capabilities.FluidHandler.BLOCK, p, null);
+                }
+                if (h != null && seen.add(h) && !sameContents(h, main)) {
+                    found.add(h);
+                    at.add(p);
+                }
             }
         }
         return new FluidAccess(found, at);
@@ -54,12 +64,20 @@ public final class FluidAccess {
 
     /** A multiblock tank answers for each of its blocks with its own handler; don't count it twice. */
     private static boolean sameContents(IFluidHandler a, IFluidHandler b) {
-        if (a.getTanks() != b.getTanks()) return false;
-        for (int t = 0; t < a.getTanks(); t++) {
-            if (a.getTankCapacity(t) != b.getTankCapacity(t)) return false;
-            if (!FluidStack.matches(a.getFluidInTank(t), b.getFluidInTank(t))) return false;
+        if (a.getTanks() != b.getTanks()) {
+            return false;
         }
-        return a.getClass() == b.getClass() && a.getTankCapacity(0) > 0 && !a.getFluidInTank(0).isEmpty();
+        for (int t = 0; t < a.getTanks(); t++) {
+            if (a.getTankCapacity(t) != b.getTankCapacity(t)) {
+                return false;
+            }
+            if (!FluidStack.matches(a.getFluidInTank(t), b.getFluidInTank(t))) {
+                return false;
+            }
+        }
+        return a.getClass() == b.getClass()
+                && a.getTankCapacity(0) > 0
+                && !a.getFluidInTank(0).isEmpty();
     }
 
     /** Re-finds the containers later (for a process that finishes after the spell). */
@@ -69,7 +87,10 @@ public final class FluidAccess {
         Set<IFluidHandler> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (BlockPos p : positions) {
             IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, p, null);
-            if (h != null && seen.add(h)) { found.add(h); at.add(p); }
+            if (h != null && seen.add(h)) {
+                found.add(h);
+                at.add(p);
+            }
         }
         return new FluidAccess(found, at);
     }
@@ -88,7 +109,9 @@ public final class FluidAccess {
         for (IFluidHandler h : handlers) {
             for (int t = 0; t < h.getTanks(); t++) {
                 FluidStack f = h.getFluidInTank(t);
-                if (!f.isEmpty()) out.add(new Held(h, f.copy()));
+                if (!f.isEmpty()) {
+                    out.add(new Held(h, f.copy()));
+                }
             }
         }
         return out;
@@ -101,16 +124,25 @@ public final class FluidAccess {
     /** Plans the fluid ingredients from a snapshot of the contents; null if one can't be met. */
     public List<Drain> plan(List<SizedFluidIngredient> ingredients) {
         List<Drain> drains = new ArrayList<>();
-        if (ingredients.isEmpty()) return drains;
+        if (ingredients.isEmpty()) {
+            return drains;
+        }
         List<Held> left = contents();
         for (SizedFluidIngredient in : ingredients) {
             Held found = null;
             for (Held f : left) {
-                if (f.fluid().getAmount() >= in.amount() && in.ingredient().test(f.fluid())) { found = f; break; }
+                if (f.fluid().getAmount() >= in.amount() && in.ingredient().test(f.fluid())) {
+                    found = f;
+                    break;
+                }
             }
-            if (found == null) return null;
+            if (found == null) {
+                return null;
+            }
             FluidStack drain = found.fluid().copyWithAmount(in.amount());
-            if (found.handler().drain(drain.copy(), FluidAction.SIMULATE).getAmount() < drain.getAmount()) return null;
+            if (found.handler().drain(drain.copy(), FluidAction.SIMULATE).getAmount() < drain.getAmount()) {
+                return null;
+            }
             found.fluid().shrink(in.amount());
             drains.add(new Drain(found.handler(), drain));
         }
@@ -118,12 +150,16 @@ public final class FluidAccess {
     }
 
     public void drain(List<Drain> drains) {
-        for (Drain d : drains) d.handler().drain(d.fluid().copy(), FluidAction.EXECUTE);
+        for (Drain d : drains) {
+            d.handler().drain(d.fluid().copy(), FluidAction.EXECUTE);
+        }
     }
 
     /** Puts back what {@link #drain} took, when the recipe turns out to have no room for its results. */
     public void undrain(List<Drain> drains) {
-        for (Drain d : drains) d.handler().fill(d.fluid().copy(), FluidAction.EXECUTE);
+        for (Drain d : drains) {
+            d.handler().fill(d.fluid().copy(), FluidAction.EXECUTE);
+        }
     }
 
     /** Drains up to amount of the fluid from any container. */
@@ -141,23 +177,37 @@ public final class FluidAccess {
     private IFluidHandler takerFor(FluidStack out) {
         IFluidHandler empty = null;
         for (IFluidHandler h : handlers) {
-            if (h.fill(out.copy(), FluidAction.SIMULATE) < out.getAmount()) continue;
-            for (int t = 0; t < h.getTanks(); t++) if (FluidStack.isSameFluidSameComponents(h.getFluidInTank(t), out)) return h;
-            if (empty == null) empty = h;
+            if (h.fill(out.copy(), FluidAction.SIMULATE) < out.getAmount()) {
+                continue;
+            }
+            for (int t = 0; t < h.getTanks(); t++) {
+                if (FluidStack.isSameFluidSameComponents(h.getFluidInTank(t), out)) {
+                    return h;
+                }
+            }
+            if (empty == null) {
+                empty = h;
+            }
         }
         return empty;
     }
 
     /** Fills all the stacks or none of them. */
     public boolean fillAll(List<FluidStack> outputs) {
-        if (outputs.isEmpty()) return true;
+        if (outputs.isEmpty()) {
+            return true;
+        }
         List<Drain> done = new ArrayList<>();
         for (FluidStack out : outputs) {
             IFluidHandler h = takerFor(out);
             int filled = h == null ? 0 : h.fill(out.copy(), FluidAction.EXECUTE);
-            if (filled > 0) done.add(new Drain(h, out.copyWithAmount(filled)));
+            if (filled > 0) {
+                done.add(new Drain(h, out.copyWithAmount(filled)));
+            }
             if (filled < out.getAmount()) {
-                for (Drain d : done) d.handler().drain(d.fluid().copy(), FluidAction.EXECUTE);
+                for (Drain d : done) {
+                    d.handler().drain(d.fluid().copy(), FluidAction.EXECUTE);
+                }
                 return false;
             }
         }
@@ -169,15 +219,22 @@ public final class FluidAccess {
         List<FluidStack> left = new ArrayList<>();
         for (FluidStack out : outputs) {
             IFluidHandler h = takerFor(out);
-            if (h == null) left.add(out);
-            else h.fill(out.copy(), FluidAction.EXECUTE);
+            if (h == null) {
+                left.add(out);
+            } else {
+                h.fill(out.copy(), FluidAction.EXECUTE);
+            }
         }
         return left;
     }
 
     /** Whether each stack would fit somewhere on its own. */
     public boolean canFillAll(List<FluidStack> outputs) {
-        for (FluidStack out : outputs) if (takerFor(out) == null) return false;
+        for (FluidStack out : outputs) {
+            if (takerFor(out) == null) {
+                return false;
+            }
+        }
         return true;
     }
 

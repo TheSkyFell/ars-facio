@@ -39,6 +39,7 @@ public class EffectAssemble extends ArcaneEffect {
 
     @Override
     public String getBookDescription() {
-        return "Crafts a Mechanical Crafter recipe from the items lying around the target, without the grid: one item for each filled square of the pattern. The biggest recipe the items can make comes first.";
+        return "Crafts a Mechanical Crafter recipe from the items lying around the target, without the grid: one item"
+                + " for each filled square of the pattern. The biggest recipe the items can make comes first.";
     }
 }

@@ -56,6 +56,7 @@ public class EffectPour extends ArcaneEffect {
 
     @Override
     public String getBookDescription() {
-        return "Cast on a fluid container (a tank, basin or similar): items lying around it are filled from it exactly as a Spout would fill them. With Dampen, they are emptied into it as an Item Drain would.";
+        return "Cast on a fluid container (a tank, basin or similar): items lying around it are filled from it exactly"
+                + " as a Spout would fill them. With Dampen, they are emptied into it as an Item Drain would.";
     }
 }

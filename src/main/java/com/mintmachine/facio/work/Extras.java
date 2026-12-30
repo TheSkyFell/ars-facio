@@ -11,6 +11,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -29,23 +30,28 @@ public final class Extras {
     }
 
     private static final Check NONE = () -> {};
-    private static final Map<Class<?>, java.util.Optional<Method>> TOOL = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, java.util.Optional<Field>> MOLD = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Optional<Method>> TOOL = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Optional<Field>> MOLD = new ConcurrentHashMap<>();
     private static DataComponentType<?> moldComponent;
     private static boolean moldLooked;
 
     /** @return null if the recipe's extra conditions aren't met here. */
     public static Check check(Work w, Recipe<?> r) {
         String cls = r.getClass().getName();
-        if (cls.startsWith("com.possible_triangle.sliceanddice.")) return tool(w, r);
-        if (cls.startsWith("com.jesz.createdieselgenerators.") && cls.endsWith("CompressionMoldingRecipe")) return mold(w, r);
+        if (cls.startsWith("com.possible_triangle.sliceanddice.")) {
+            return tool(w, r);
+        }
+        if (cls.startsWith("com.jesz.createdieselgenerators.") && cls.endsWith("CompressionMoldingRecipe")) {
+            return mold(w, r);
+        }
         return NONE;
     }
 
     private static Check tool(Work w, Recipe<?> r) {
         Ingredient tool = null;
         try {
-            Method params = TOOL.computeIfAbsent(r.getClass(), c -> java.util.Optional.ofNullable(find(c, "getParams"))).orElse(null);
+            Method params = TOOL.computeIfAbsent(r.getClass(), c -> Optional.ofNullable(find(c, "getParams")))
+                    .orElse(null);
             Object p = params == null ? null : params.invoke(r);
             if (p != null) {
                 Method get = p.getClass().getMethod("getTool");
@@ -54,31 +60,50 @@ public final class Extras {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
-        if (tool == null || tool.isEmpty()) return NONE;
+        if (tool == null || tool.isEmpty()) {
+            return NONE;
+        }
         Ingredient need = tool;
         ItemEntity holder = w.items.find(need::test);
-        if (holder == null) return null;
+        if (holder == null) {
+            return null;
+        }
         return () -> {
             ItemStack stack = holder.getItem().copy();
             if (stack.isDamageableItem()) {
                 stack.setDamageValue(stack.getDamageValue() + 1);
-                if (stack.getDamageValue() >= stack.getMaxDamage()) stack = ItemStack.EMPTY;
+                if (stack.getDamageValue() >= stack.getMaxDamage()) {
+                    stack = ItemStack.EMPTY;
+                }
             }
-            if (stack.isEmpty()) holder.discard();
-            else holder.setItem(stack);
+            if (stack.isEmpty()) {
+                holder.discard();
+            } else {
+                holder.setItem(stack);
+            }
         };
     }
 
     private static Check mold(Work w, Recipe<?> r) {
         try {
             Field f = MOLD.computeIfAbsent(r.getClass(), c -> {
-                try { return java.util.Optional.of(c.getField("moldType")); } catch (NoSuchFieldException e) { return java.util.Optional.empty(); }
-            }).orElse(null);
+                        try {
+                            return Optional.of(c.getField("moldType"));
+                        } catch (NoSuchFieldException e) {
+                            return Optional.empty();
+                        }
+                    })
+                    .orElse(null);
             Object type = f == null ? null : f.get(r);
-            if (type == null) return NONE;
-            ResourceLocation id = (ResourceLocation) type.getClass().getMethod("getId").invoke(type);
+            if (type == null) {
+                return NONE;
+            }
+            ResourceLocation id =
+                    (ResourceLocation) type.getClass().getMethod("getId").invoke(type);
             DataComponentType<?> component = moldComponent();
-            if (component == null) return null;
+            if (component == null) {
+                return null;
+            }
             ItemEntity mould = w.items.find(s -> id.equals(s.get(component)));
             return mould == null ? null : NONE;
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -91,7 +116,8 @@ public final class Extras {
             moldLooked = true;
             for (var e : BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet()) {
                 ResourceLocation key = e.getKey().location();
-                if (key.getNamespace().equals("createdieselgenerators") && key.getPath().contains("mold")) {
+                if (key.getNamespace().equals("createdieselgenerators")
+                        && key.getPath().contains("mold")) {
                     moldComponent = e.getValue();
                     break;
                 }

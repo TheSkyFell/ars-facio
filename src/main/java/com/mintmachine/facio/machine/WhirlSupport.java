@@ -17,7 +17,10 @@ public final class WhirlSupport {
         if (s == null) {
             s = false;
             try {
-                Class<?> c = Class.forName("com.zeroregard.ars_technica.kinetics.WhirlProcessing", false, WhirlSupport.class.getClassLoader());
+                Class<?> c = Class.forName(
+                        "com.zeroregard.ars_technica.kinetics.WhirlProcessing",
+                        false,
+                        WhirlSupport.class.getClassLoader());
                 for (Method m : c.getDeclaredMethods()) {
                     if (m.getName().contains("arsfacio$")) {
                         s = true;

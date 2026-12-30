@@ -20,13 +20,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "com.zeroregard.ars_technica.kinetics.WhirlProcessing", remap = false)
 public abstract class WhirlProcessingMixin {
     @Shadow
-    public static boolean applyProcessing(ItemEntity entity, FanProcessingType type, Level level, SpellResolver resolver) {
+    public static boolean applyProcessing(
+            ItemEntity entity, FanProcessingType type, Level level, SpellResolver resolver) {
         throw new AssertionError();
     }
 
     @Inject(method = "applyProcessing", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void arsfacio$oneType(ItemEntity entity, FanProcessingType type, Level level, SpellResolver resolver,
-                                         CallbackInfoReturnable<Boolean> cir) {
+    private static void arsfacio$oneType(
+            ItemEntity entity,
+            FanProcessingType type,
+            Level level,
+            SpellResolver resolver,
+            CallbackInfoReturnable<Boolean> cir) {
         if (type instanceof CompositeFanType composite) {
             FanProcessingType fit = composite.childFor(entity.getItem(), level);
             cir.setReturnValue(fit != null && applyProcessing(entity, fit, level, resolver));

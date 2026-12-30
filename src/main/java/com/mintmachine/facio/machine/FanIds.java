@@ -20,13 +20,20 @@ public final class FanIds {
     /** A name for a type Whirl can't name itself, or null to leave it to Whirl. */
     @Nullable
     public static String idOf(@Nullable FanProcessingType type) {
-        if (type == null || type == AllFanProcessingTypes.SPLASHING || type == AllFanProcessingTypes.SMOKING
-                || type == AllFanProcessingTypes.BLASTING || type == AllFanProcessingTypes.HAUNTING) return null;
+        if (type == null
+                || type == AllFanProcessingTypes.SPLASHING
+                || type == AllFanProcessingTypes.SMOKING
+                || type == AllFanProcessingTypes.BLASTING
+                || type == AllFanProcessingTypes.HAUNTING) {
+            return null;
+        }
         if (type instanceof CompositeFanType composite) {
             List<String> ids = new ArrayList<>();
             for (FanProcessingType t : composite.types()) {
                 ResourceLocation key = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getKey(t);
-                if (key != null) ids.add(key.toString());
+                if (key != null) {
+                    ids.add(key.toString());
+                }
             }
             return ids.isEmpty() ? null : String.join("+", ids);
         }
@@ -37,15 +44,23 @@ public final class FanIds {
     /** The type for a name made by {@link #idOf}, or null when the name isn't one of ours. */
     @Nullable
     public static FanProcessingType parse(@Nullable String name) {
-        if (name == null || name.indexOf(':') < 0) return null;
+        if (name == null || name.indexOf(':') < 0) {
+            return null;
+        }
         List<FanProcessingType> types = new ArrayList<>();
         for (String part : name.split("\\+")) {
             ResourceLocation id = ResourceLocation.tryParse(part);
-            if (id == null) continue;
+            if (id == null) {
+                continue;
+            }
             FanProcessingType t = CreateBuiltInRegistries.FAN_PROCESSING_TYPE.get(id);
-            if (t != null) types.add(t);
+            if (t != null) {
+                types.add(t);
+            }
         }
-        if (types.isEmpty()) return null;
+        if (types.isEmpty()) {
+            return null;
+        }
         return types.size() == 1 || !WhirlSupport.compositesSafe() ? types.get(0) : new CompositeFanType(types);
     }
 }

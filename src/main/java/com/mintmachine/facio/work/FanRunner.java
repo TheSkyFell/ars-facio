@@ -18,7 +18,9 @@ public final class FanRunner {
     public static List<FanProcessingType> types(List<ResourceLocation> ids) {
         List<FanProcessingType> out = new ArrayList<>();
         for (ResourceLocation id : ids) {
-            if (CreateBuiltInRegistries.FAN_PROCESSING_TYPE.containsKey(id)) out.add(type(id));
+            if (CreateBuiltInRegistries.FAN_PROCESSING_TYPE.containsKey(id)) {
+                out.add(type(id));
+            }
         }
         return out;
     }

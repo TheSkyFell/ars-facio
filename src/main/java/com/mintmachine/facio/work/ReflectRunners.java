@@ -11,9 +11,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -37,13 +38,13 @@ public final class ReflectRunners {
         // spells resolve on the server thread; the cache starts over whenever the recipes are reloaded
         if (cacheOwner.get() != manager) {
             CACHE.clear();
-            cacheOwner = new java.lang.ref.WeakReference<>(manager);
+            cacheOwner = new WeakReference<>(manager);
         }
         return CACHE.computeIfAbsent(typeId, id -> find(manager, id));
     }
 
     private static final Map<ResourceLocation, List<Recipe<?>>> CACHE = new HashMap<>();
-    private static java.lang.ref.WeakReference<RecipeManager> cacheOwner = new java.lang.ref.WeakReference<>(null);
+    private static WeakReference<RecipeManager> cacheOwner = new WeakReference<>(null);
 
     /**
      * Recipes by recipe type id; when no recipes are filed under that type, by serializer id instead. Some
@@ -55,21 +56,31 @@ public final class ReflectRunners {
             RecipeType<?> type = BuiltInRegistries.RECIPE_TYPE.get(id);
             @SuppressWarnings({"unchecked", "rawtypes"})
             List<RecipeHolder<?>> all = (List) manager.getAllRecipesFor((RecipeType) type);
-            for (RecipeHolder<?> h : all) out.add(h.value());
+            for (RecipeHolder<?> h : all) {
+                out.add(h.value());
+            }
         }
         if (out.isEmpty() && BuiltInRegistries.RECIPE_SERIALIZER.containsKey(id)) {
             RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(id);
-            for (RecipeHolder<?> h : manager.getRecipes()) if (h.value().getSerializer() == serializer) out.add(h.value());
+            for (RecipeHolder<?> h : manager.getRecipes()) {
+                if (h.value().getSerializer() == serializer) {
+                    out.add(h.value());
+                }
+            }
         }
         return List.copyOf(out);
     }
 
     public static boolean isCasting(Recipe<?> r) {
-        return r.getClass().getName().startsWith("fr.lucreeper74.createmetallurgy.") && has(r, "getFluidIngredient") && has(r, "isMoldConsumed");
+        return r.getClass().getName().startsWith("fr.lucreeper74.createmetallurgy.")
+                && has(r, "getFluidIngredient")
+                && has(r, "isMoldConsumed");
     }
 
     public static boolean isSifting(Recipe<?> r) {
-        return r.getClass().getName().startsWith("com.oierbravo.createsifter.") && has(r, "getMesh") && has(r, "getInput");
+        return r.getClass().getName().startsWith("com.oierbravo.createsifter.")
+                && has(r, "getMesh")
+                && has(r, "getInput");
     }
 
     /** Metallurgy casting, once. */
@@ -80,20 +91,32 @@ public final class ReflectRunners {
             boolean consumed = (Boolean) call(r, "isMoldConsumed");
             int ticks = ((Number) call(r, "getProcessingDuration")).intValue();
             ItemStack result = r.getResultItem(w.level.registryAccess());
-            if (result.isEmpty()) return false;
+            if (result.isEmpty()) {
+                return false;
+            }
             List<FluidAccess.Drain> drains = w.fluids.plan(fluid == null ? List.of() : List.of(fluid));
-            if (drains == null || drains.isEmpty()) return false;
+            if (drains == null || drains.isEmpty()) {
+                return false;
+            }
             Map<ItemEntity, Integer> plan = new IdentityHashMap<>();
             ItemEntity moldHolder = null;
             if (mold != null && !mold.isEmpty()) {
                 moldHolder = w.items.find(mold::test);
-                if (moldHolder == null) return false;
-                if (consumed) plan.put(moldHolder, 1);
+                if (moldHolder == null) {
+                    return false;
+                }
+                if (consumed) {
+                    plan.put(moldHolder, 1);
+                }
             }
             w.fluids.drain(drains);
             ItemPool.consume(plan);
             w.spend();
-            w.output(List.of(result.copy()), List.of(), moldHolder != null ? moldHolder.position() : w.center, delayed ? ticks : 0);
+            w.output(
+                    List.of(result.copy()),
+                    List.of(),
+                    moldHolder != null ? moldHolder.position() : w.center,
+                    delayed ? ticks : 0);
             return true;
         } catch (ReflectiveOperationException | ClassCastException e) {
             return false;
@@ -110,14 +133,21 @@ public final class ReflectRunners {
             ItemStack mesh = (ItemStack) call(r, "getMesh");
             boolean waterlogged = Boolean.TRUE.equals(call(r, "isWaterlogged"));
             int ticks = ((Number) call(r, "getProcessingTime")).intValue();
-            if (waterlogged != inWater) return false;
-            if (mesh != null && !mesh.isEmpty() && w.items.find(s -> ItemStack.isSameItem(s, mesh)) == null) return false;
+            if (waterlogged != inWater) {
+                return false;
+            }
+            if (mesh != null && !mesh.isEmpty() && w.items.find(s -> ItemStack.isSameItem(s, mesh)) == null) {
+                return false;
+            }
             ItemEntity in = w.items.find(input::test);
-            if (in == null) return false;
+            if (in == null) {
+                return false;
+            }
             Vec3Holder at = new Vec3Holder(in);
             ItemPool.takeOne(in);
             @SuppressWarnings("unchecked")
-            List<ItemStack> results = (List<ItemStack>) r.getClass().getMethod("rollResults", RandomSource.class).invoke(r, w.random);
+            List<ItemStack> results = (List<ItemStack>)
+                    r.getClass().getMethod("rollResults", RandomSource.class).invoke(r, w.random);
             w.spend();
             w.output(results, List.of(), at.pos, delayed ? ticks : 0);
             return true;
@@ -126,12 +156,19 @@ public final class ReflectRunners {
         }
     }
 
-    private record Vec3Holder(net.minecraft.world.phys.Vec3 pos) {
-        Vec3Holder(ItemEntity e) { this(e.position()); }
+    private record Vec3Holder(Vec3 pos) {
+        Vec3Holder(ItemEntity e) {
+            this(e.position());
+        }
     }
 
     private static boolean has(Object o, String method) {
-        try { o.getClass().getMethod(method); return true; } catch (NoSuchMethodException e) { return false; }
+        try {
+            o.getClass().getMethod(method);
+            return true;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     private static Object call(Object o, String method) throws ReflectiveOperationException {

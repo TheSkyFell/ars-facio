@@ -37,11 +37,25 @@ public class ArcaneProcessEntity extends Entity {
         this.noPhysics = true;
     }
 
-    public static ArcaneProcessEntity create(ServerLevel level, Vec3 at, List<ItemStack> items, List<FluidStack> fluids, List<BlockPos> fluidPositions, int ticks) {
+    public static ArcaneProcessEntity create(
+            ServerLevel level,
+            Vec3 at,
+            List<ItemStack> items,
+            List<FluidStack> fluids,
+            List<BlockPos> fluidPositions,
+            int ticks) {
         ArcaneProcessEntity e = new ArcaneProcessEntity(ArsFacio.PROCESS.get(), level);
         e.setPos(at.x, at.y, at.z);
-        for (ItemStack s : items) if (!s.isEmpty()) e.items.add(s.copy());
-        for (FluidStack f : fluids) if (!f.isEmpty()) e.fluids.add(f.copy());
+        for (ItemStack s : items) {
+            if (!s.isEmpty()) {
+                e.items.add(s.copy());
+            }
+        }
+        for (FluidStack f : fluids) {
+            if (!f.isEmpty()) {
+                e.fluids.add(f.copy());
+            }
+        }
         e.fluidPositions.addAll(fluidPositions);
         e.remaining = ticks;
         return e;
@@ -53,10 +67,14 @@ public class ArcaneProcessEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel server)) return;
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
         if (remaining > 0) {
             remaining--;
-            if (remaining % 10 == 0) server.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 0.3, getZ(), 4, 0.25, 0.2, 0.25, 0.4);
+            if (remaining % 10 == 0) {
+                server.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 0.3, getZ(), 4, 0.25, 0.2, 0.25, 0.4);
+            }
             return;
         }
         if (!items.isEmpty()) {
@@ -70,11 +88,15 @@ public class ArcaneProcessEntity extends Entity {
         }
         if (!fluids.isEmpty()) {
             // fluids that don't fit wait here until there is room
-            if (tickCount % 20 != 0) return;
+            if (tickCount % 20 != 0) {
+                return;
+            }
             List<FluidStack> left = FluidAccess.at(server, fluidPositions).fillSome(fluids);
             fluids.clear();
             fluids.addAll(left);
-            if (!fluids.isEmpty()) return;
+            if (!fluids.isEmpty()) {
+                return;
+            }
         }
         discard();
     }
@@ -84,10 +106,16 @@ public class ArcaneProcessEntity extends Entity {
         items.clear();
         fluids.clear();
         var provider = registryAccess();
-        for (Tag t : tag.getList("Items", Tag.TAG_COMPOUND)) ItemStack.parse(provider, t).ifPresent(items::add);
-        for (Tag t : tag.getList("Fluids", Tag.TAG_COMPOUND)) FluidStack.parse(provider, t).ifPresent(fluids::add);
+        for (Tag t : tag.getList("Items", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(provider, t).ifPresent(items::add);
+        }
+        for (Tag t : tag.getList("Fluids", Tag.TAG_COMPOUND)) {
+            FluidStack.parse(provider, t).ifPresent(fluids::add);
+        }
         fluidPositions.clear();
-        for (Tag t : tag.getList("FluidPositions", Tag.TAG_INT_ARRAY)) NbtUtils.readBlockPos(wrap(t), "P").ifPresent(fluidPositions::add);
+        for (Tag t : tag.getList("FluidPositions", Tag.TAG_INT_ARRAY)) {
+            NbtUtils.readBlockPos(wrap(t), "P").ifPresent(fluidPositions::add);
+        }
         remaining = tag.getInt("Remaining");
     }
 
@@ -95,13 +123,19 @@ public class ArcaneProcessEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         var provider = registryAccess();
         ListTag il = new ListTag();
-        for (ItemStack s : items) il.add(s.save(provider));
+        for (ItemStack s : items) {
+            il.add(s.save(provider));
+        }
         tag.put("Items", il);
         ListTag fl = new ListTag();
-        for (FluidStack f : fluids) fl.add(f.save(provider));
+        for (FluidStack f : fluids) {
+            fl.add(f.save(provider));
+        }
         tag.put("Fluids", fl);
         ListTag pl = new ListTag();
-        for (BlockPos p : fluidPositions) pl.add(NbtUtils.writeBlockPos(p));
+        for (BlockPos p : fluidPositions) {
+            pl.add(NbtUtils.writeBlockPos(p));
+        }
         tag.put("FluidPositions", pl);
         tag.putInt("Remaining", remaining);
     }

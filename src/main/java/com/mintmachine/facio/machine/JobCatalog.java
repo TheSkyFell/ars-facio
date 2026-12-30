@@ -1,5 +1,6 @@
 package com.mintmachine.facio.machine;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +34,7 @@ public final class JobCatalog extends SimpleJsonResourceReloadListener {
     private volatile Map<ResourceLocation, List<ResourceLocation>> byGlyph = Map.of();
 
     private JobCatalog() {
-        super(new com.google.gson.Gson(), "arcane_jobs");
+        super(new Gson(), "arcane_jobs");
     }
 
     public List<ResourceLocation> types(ResourceLocation glyph) {
@@ -48,7 +49,9 @@ public final class JobCatalog extends SimpleJsonResourceReloadListener {
                 JsonObject o = f.getValue().getAsJsonObject();
                 ResourceLocation glyph = ResourceLocation.parse(o.get("glyph").getAsString());
                 Set<ResourceLocation> types = map.computeIfAbsent(glyph, k -> new LinkedHashSet<>());
-                for (JsonElement e : o.getAsJsonArray("recipe_types")) types.add(ResourceLocation.parse(e.getAsString()));
+                for (JsonElement e : o.getAsJsonArray("recipe_types")) {
+                    types.add(ResourceLocation.parse(e.getAsString()));
+                }
             } catch (RuntimeException ex) {
                 LOG.warn("[Ars Facio] skipping {}: {}", f.getKey(), ex.getMessage());
             }

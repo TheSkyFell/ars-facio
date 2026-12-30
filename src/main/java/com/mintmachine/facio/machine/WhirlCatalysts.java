@@ -1,5 +1,6 @@
 package com.mintmachine.facio.machine;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
@@ -41,7 +42,7 @@ public final class WhirlCatalysts extends SimpleJsonResourceReloadListener {
     private volatile Map<ResourceLocation, Map<String, ResourceLocation>> byDye = Map.of();
 
     private WhirlCatalysts() {
-        super(new com.google.gson.Gson(), "whirl_catalysts");
+        super(new Gson(), "whirl_catalysts");
     }
 
     @Override
@@ -54,11 +55,16 @@ public final class WhirlCatalysts extends SimpleJsonResourceReloadListener {
                 ResourceLocation glyph = ResourceLocation.parse(o.get("glyph").getAsString());
                 if (o.has("fan_types")) {
                     List<ResourceLocation> types = map.computeIfAbsent(glyph, k -> new ArrayList<>());
-                    for (JsonElement e : o.getAsJsonArray("fan_types")) types.add(ResourceLocation.parse(e.getAsString()));
+                    for (JsonElement e : o.getAsJsonArray("fan_types")) {
+                        types.add(ResourceLocation.parse(e.getAsString()));
+                    }
                 }
                 if (o.has("fan_types_by_dye")) {
                     Map<String, ResourceLocation> byColour = dyes.computeIfAbsent(glyph, k -> new HashMap<>());
-                    for (var e : o.getAsJsonObject("fan_types_by_dye").entrySet()) byColour.put(e.getKey(), ResourceLocation.parse(e.getValue().getAsString()));
+                    for (var e : o.getAsJsonObject("fan_types_by_dye").entrySet()) {
+                        byColour.put(
+                                e.getKey(), ResourceLocation.parse(e.getValue().getAsString()));
+                    }
                 }
             } catch (RuntimeException ex) {
                 LOG.warn("[Ars Facio] skipping {}: {}", f.getKey(), ex.getMessage());
@@ -75,19 +81,29 @@ public final class WhirlCatalysts extends SimpleJsonResourceReloadListener {
     public FanProcessingType pick(SpellContext context, AbstractSpellPart whirl) {
         int i = context.getCurrentIndex() - 1;
         List<AbstractSpellPart> parts = context.getSpell().unsafeList();
-        if (i < 0 || i >= parts.size()) return null;
+        if (i < 0 || i >= parts.size()) {
+            return null;
+        }
         AbstractSpellPart part = parts.get(i);
-        if (!(part instanceof AbstractEffect) || part == whirl) return null;
+        if (!(part instanceof AbstractEffect) || part == whirl) {
+            return null;
+        }
         List<ResourceLocation> ids = byGlyph.get(part.getRegistryName());
         Map<String, ResourceLocation> byColour = byDye.get(part.getRegistryName());
         if (byColour != null) {
             DyeColor colour = dye(context);
             ResourceLocation id = colour == null ? null : byColour.get(colour.getName());
-            if (id != null) ids = List.of(id);
+            if (id != null) {
+                ids = List.of(id);
+            }
         }
-        if (ids == null) return null;
+        if (ids == null) {
+            return null;
+        }
         List<FanProcessingType> types = FanRunner.types(ids);
-        if (types.isEmpty()) return null;
+        if (types.isEmpty()) {
+            return null;
+        }
         return types.size() == 1 || !WhirlSupport.compositesSafe() ? types.get(0) : new CompositeFanType(types);
     }
 
@@ -97,12 +113,20 @@ public final class WhirlCatalysts extends SimpleJsonResourceReloadListener {
         try {
             LivingEntity caster = context.getUnwrappedCaster();
             if (caster != null) {
-                if (caster.getMainHandItem().getItem() instanceof DyeItem d) return d.getDyeColor();
-                if (caster.getOffhandItem().getItem() instanceof DyeItem d) return d.getDyeColor();
+                if (caster.getMainHandItem().getItem() instanceof DyeItem d) {
+                    return d.getDyeColor();
+                }
+                if (caster.getOffhandItem().getItem() instanceof DyeItem d) {
+                    return d.getDyeColor();
+                }
             }
             for (FilterableItemHandler f : context.getCaster().getInventory()) {
                 IItemHandler h = f.getHandler();
-                for (int i = 0; i < h.getSlots(); i++) if (h.getStackInSlot(i).getItem() instanceof DyeItem d) return d.getDyeColor();
+                for (int i = 0; i < h.getSlots(); i++) {
+                    if (h.getStackInSlot(i).getItem() instanceof DyeItem d) {
+                        return d.getDyeColor();
+                    }
+                }
             }
         } catch (RuntimeException ignored) {
             // a caster without hands or inventories

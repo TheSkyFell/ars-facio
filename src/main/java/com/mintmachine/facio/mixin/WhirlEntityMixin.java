@@ -20,10 +20,19 @@ public abstract class WhirlEntityMixin {
     @Inject(method = "getProcessorLegacyId", at = @At("HEAD"), cancellable = true, require = 0)
     private void arsfacio$name(FanProcessingType type, CallbackInfoReturnable<String> cir) {
         String id = FanIds.idOf(type);
-        if (id != null) cir.setReturnValue(id);
+        if (id != null) {
+            cir.setReturnValue(id);
+        }
     }
 
-    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/fan/processing/AllFanProcessingTypes;parseLegacy(Ljava/lang/String;)Lcom/simibubi/create/content/kinetics/fan/processing/FanProcessingType;"), require = 0)
+    @Redirect(
+            method = "*",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lcom/simibubi/create/content/kinetics/fan/processing/AllFanProcessingTypes;parseLegacy(Ljava/lang/String;)Lcom/simibubi/create/content/kinetics/fan/processing/FanProcessingType;"),
+            require = 0)
     private FanProcessingType arsfacio$parse(String name) {
         FanProcessingType type = FanIds.parse(name);
         return type != null ? type : AllFanProcessingTypes.parseLegacy(name);

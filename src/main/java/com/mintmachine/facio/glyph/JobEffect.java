@@ -40,8 +40,16 @@ public class JobEffect extends ArcaneEffect {
      * @param delayed whether results take the recipe's processing time to appear, as in the machine
      * @param mods    the glyph is only registered when one of these mods is installed
      */
-    public JobEffect(String path, String name, int mana, SpellTier tier, Set<SpellSchool> schools, boolean heat, boolean delayed,
-                     List<String> mods, String description) {
+    public JobEffect(
+            String path,
+            String name,
+            int mana,
+            SpellTier tier,
+            Set<SpellSchool> schools,
+            boolean heat,
+            boolean delayed,
+            List<String> mods,
+            String description) {
         super(pending(path, schools, heat), name);
         PENDING.remove();
         this.mana = mana;
@@ -67,7 +75,11 @@ public class JobEffect extends ArcaneEffect {
     }
 
     public boolean available() {
-        for (String m : mods) if (ModList.get().isLoaded(m)) return true;
+        for (String m : mods) {
+            if (ModList.get().isLoaded(m)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -80,21 +92,33 @@ public class JobEffect extends ArcaneEffect {
     @Override
     protected int perform(Work work, @Nullable LivingEntity shooter, SpellStats stats, SpellContext context) {
         List<Recipe<?>> recipes = new ArrayList<>();
-        for (ResourceLocation t : JobCatalog.INSTANCE.types(getRegistryName())) recipes.addAll(ReflectRunners.recipes(work, t));
-        if (recipes.isEmpty()) return 0;
-        boolean inWater = work.fluidPos != null && work.level.getFluidState(work.fluidPos.above()).is(FluidTags.WATER)
+        for (ResourceLocation t : JobCatalog.INSTANCE.types(getRegistryName())) {
+            recipes.addAll(ReflectRunners.recipes(work, t));
+        }
+        if (recipes.isEmpty()) {
+            return 0;
+        }
+        boolean inWater = work.fluidPos != null
+                        && work.level.getFluidState(work.fluidPos.above()).is(FluidTags.WATER)
                 || work.level.getFluidState(BlockPos.containing(work.center)).is(FluidTags.WATER);
         int ran = 0;
         boolean progress = true;
         while (work.hasBudget() && progress) {
             progress = false;
             for (Recipe<?> r : recipes) {
-                if (!work.hasBudget()) break;
+                if (!work.hasBudget()) {
+                    break;
+                }
                 boolean done;
-                if (r instanceof ProcessingRecipe<?, ?> p) done = ProcessingRunner.tryOnce(work, p, delayed);
-                else if (ReflectRunners.isCasting(r)) done = ReflectRunners.castOnce(work, r, delayed);
-                else if (ReflectRunners.isSifting(r)) done = ReflectRunners.siftOnce(work, r, inWater, delayed);
-                else done = false;
+                if (r instanceof ProcessingRecipe<?, ?> p) {
+                    done = ProcessingRunner.tryOnce(work, p, delayed);
+                } else if (ReflectRunners.isCasting(r)) {
+                    done = ReflectRunners.castOnce(work, r, delayed);
+                } else if (ReflectRunners.isSifting(r)) {
+                    done = ReflectRunners.siftOnce(work, r, inWater, delayed);
+                } else {
+                    done = false;
+                }
                 if (done) {
                     ran++;
                     progress = true;

@@ -20,20 +20,30 @@ public final class Spout {
 
     public static int fill(Work w) {
         int ran = 0;
-        if (!w.fluids.present()) return 0;
+        if (!w.fluids.present()) {
+            return 0;
+        }
         for (ItemEntity e : w.items.live()) {
             while (w.hasBudget() && e.isAlive() && !e.getItem().isEmpty()) {
                 ItemStack one = e.getItem().copyWithCount(1);
-                if (!FillingBySpout.canItemBeFilled(w.level, one)) break;
+                if (!FillingBySpout.canItemBeFilled(w.level, one)) {
+                    break;
+                }
                 boolean filled = false;
                 for (FluidAccess.Held held : w.fluids.contents()) {
                     FluidStack available = held.fluid();
                     int need = FillingBySpout.getRequiredAmountForItem(w.level, one, available.copy());
-                    if (need <= 0 || need > available.getAmount()) continue;
+                    if (need <= 0 || need > available.getAmount()) {
+                        continue;
+                    }
                     FluidStack drain = available.copyWithAmount(need);
-                    if (held.handler().drain(drain.copy(), FluidAction.SIMULATE).getAmount() < need) continue;
+                    if (held.handler().drain(drain.copy(), FluidAction.SIMULATE).getAmount() < need) {
+                        continue;
+                    }
                     ItemStack result = FillingBySpout.fillItem(w.level, need, one.copy(), available.copy());
-                    if (result.isEmpty()) continue;
+                    if (result.isEmpty()) {
+                        continue;
+                    }
                     held.handler().drain(drain, FluidAction.EXECUTE);
                     Vec3 at = e.position();
                     ItemPool.takeOne(e);
@@ -43,7 +53,9 @@ public final class Spout {
                     filled = true;
                     break;
                 }
-                if (!filled) break;
+                if (!filled) {
+                    break;
+                }
             }
         }
         return ran;
@@ -51,16 +63,24 @@ public final class Spout {
 
     public static int drain(Work w) {
         int ran = 0;
-        if (!w.fluids.present()) return 0;
+        if (!w.fluids.present()) {
+            return 0;
+        }
         for (ItemEntity e : w.items.live()) {
             while (w.hasBudget() && e.isAlive() && !e.getItem().isEmpty()) {
                 ItemStack one = e.getItem().copyWithCount(1);
-                if (!GenericItemEmptying.canItemBeEmptied(w.level, one)) break;
+                if (!GenericItemEmptying.canItemBeEmptied(w.level, one)) {
+                    break;
+                }
                 Pair<FluidStack, ItemStack> sim = GenericItemEmptying.emptyItem(w.level, one.copy(), true);
                 FluidStack fluid = sim.getFirst();
-                if (fluid.isEmpty() || !w.fluids.canFillAll(List.of(fluid))) break;
+                if (fluid.isEmpty() || !w.fluids.canFillAll(List.of(fluid))) {
+                    break;
+                }
                 Pair<FluidStack, ItemStack> done = GenericItemEmptying.emptyItem(w.level, one.copy(), false);
-                if (!w.fluids.fillAll(List.of(done.getFirst().copy()))) break;
+                if (!w.fluids.fillAll(List.of(done.getFirst().copy()))) {
+                    break;
+                }
                 Vec3 at = e.position();
                 ItemPool.takeOne(e);
                 w.spend();

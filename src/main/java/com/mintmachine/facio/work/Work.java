@@ -23,12 +23,20 @@ public final class Work {
     public final FluidAccess fluids;
     /** The block the spell hit (null for an entity), for reading the world around it. */
     public final BlockPos fluidPos;
+
     public final HeatCondition heat;
     public final RandomSource random;
     private int budget;
     private int done;
 
-    public Work(ServerLevel level, Vec3 center, ItemPool items, FluidAccess fluids, BlockPos fluidPos, HeatCondition heat, int budget) {
+    public Work(
+            ServerLevel level,
+            Vec3 center,
+            ItemPool items,
+            FluidAccess fluids,
+            BlockPos fluidPos,
+            HeatCondition heat,
+            int budget) {
         this.level = level;
         this.center = center;
         this.items = items;
@@ -54,15 +62,21 @@ public final class Work {
 
     /** Whether the heat this spell supplies is enough (superheated also covers heated, as with a Blaze Burner). */
     public boolean heatOk(HeatCondition required) {
-        if (required == null || required == HeatCondition.NONE) return true;
-        if (required == HeatCondition.HEATED) return heat == HeatCondition.HEATED || heat == HeatCondition.SUPERHEATED;
+        if (required == null || required == HeatCondition.NONE) {
+            return true;
+        }
+        if (required == HeatCondition.HEATED) {
+            return heat == HeatCondition.HEATED || heat == HeatCondition.SUPERHEATED;
+        }
         return heat == HeatCondition.SUPERHEATED;
     }
 
     /** Drops results near where their input lay. */
     public void drop(List<ItemStack> stacks, Vec3 at) {
         for (ItemStack s : stacks) {
-            if (s.isEmpty()) continue;
+            if (s.isEmpty()) {
+                continue;
+            }
             ItemEntity e = new ItemEntity(level, at.x, at.y, at.z, s.copy());
             e.setDeltaMovement(0, 0.15, 0);
             level.addFreshEntity(e);
@@ -82,6 +96,7 @@ public final class Work {
             drop(stacks, at);
             return;
         }
-        level.addFreshEntity(ArcaneProcessEntity.create(level, at, stacks, fluidsOut, fluids.positions(), Math.max(ticks, 1)));
+        level.addFreshEntity(
+                ArcaneProcessEntity.create(level, at, stacks, fluidsOut, fluids.positions(), Math.max(ticks, 1)));
     }
 }

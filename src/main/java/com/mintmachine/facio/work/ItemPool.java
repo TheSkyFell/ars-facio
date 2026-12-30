@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -19,7 +20,11 @@ public final class ItemPool {
 
     public List<ItemEntity> live() {
         List<ItemEntity> out = new ArrayList<>();
-        for (ItemEntity e : entities) if (e.isAlive() && !e.getItem().isEmpty()) out.add(e);
+        for (ItemEntity e : entities) {
+            if (e.isAlive() && !e.getItem().isEmpty()) {
+                out.add(e);
+            }
+        }
         return out;
     }
 
@@ -30,20 +35,32 @@ public final class ItemPool {
     /** Plans one unit for each ingredient (an empty ingredient needs nothing). Null when something is missing. */
     public Map<ItemEntity, Integer> plan(List<Ingredient> ingredients) {
         List<Predicate<ItemStack>> reqs = new ArrayList<>();
-        for (Ingredient i : ingredients) if (!i.isEmpty()) reqs.add(i);
+        for (Ingredient i : ingredients) {
+            if (!i.isEmpty()) {
+                reqs.add(i);
+            }
+        }
         return planFor(reqs);
     }
 
     public Map<ItemEntity, Integer> planFor(List<Predicate<ItemStack>> reqs) {
         List<Matcher.Slot<ItemEntity>> pool = new ArrayList<>();
-        for (ItemEntity e : live()) pool.add(new Matcher.Slot<>(e, e.getItem().getCount()));
-        if (reqs.isEmpty()) return new java.util.IdentityHashMap<>();
+        for (ItemEntity e : live()) {
+            pool.add(new Matcher.Slot<>(e, e.getItem().getCount()));
+        }
+        if (reqs.isEmpty()) {
+            return new IdentityHashMap<>();
+        }
         return Matcher.assign(reqs, pool, ItemEntity::getItem);
     }
 
     /** True if some live stack matches, without taking anything (tools, moulds, meshes). */
     public ItemEntity find(Predicate<ItemStack> test) {
-        for (ItemEntity e : live()) if (test.test(e.getItem())) return e;
+        for (ItemEntity e : live()) {
+            if (test.test(e.getItem())) {
+                return e;
+            }
+        }
         return null;
     }
 
@@ -51,8 +68,11 @@ public final class ItemPool {
         for (var e : plan.entrySet()) {
             ItemStack stack = e.getKey().getItem().copy();
             stack.shrink(e.getValue());
-            if (stack.isEmpty()) e.getKey().discard();
-            else e.getKey().setItem(stack);
+            if (stack.isEmpty()) {
+                e.getKey().discard();
+            } else {
+                e.getKey().setItem(stack);
+            }
         }
     }
 
@@ -60,8 +80,11 @@ public final class ItemPool {
     public static ItemStack takeOne(ItemEntity e) {
         ItemStack stack = e.getItem().copy();
         ItemStack one = stack.split(1);
-        if (stack.isEmpty()) e.discard();
-        else e.setItem(stack);
+        if (stack.isEmpty()) {
+            e.discard();
+        } else {
+            e.setItem(stack);
+        }
         return one;
     }
 }

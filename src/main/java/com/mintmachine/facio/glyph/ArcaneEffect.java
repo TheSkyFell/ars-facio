@@ -44,7 +44,8 @@ import java.util.Set;
  * (Ars Technica's Superheat augment: superheated; Smelt right after the glyph: heated).
  */
 public abstract class ArcaneEffect extends AbstractEffect {
-    public static final ResourceLocation SUPERHEAT = ResourceLocation.fromNamespaceAndPath("ars_technica", "glyph_superheat");
+    public static final ResourceLocation SUPERHEAT =
+            ResourceLocation.fromNamespaceAndPath("ars_technica", "glyph_superheat");
 
     protected ArcaneEffect(String path, String name) {
         super(ResourceLocation.fromNamespaceAndPath(ArsFacio.MOD_ID, path), name);
@@ -62,8 +63,16 @@ public abstract class ArcaneEffect extends AbstractEffect {
     protected abstract String nothingMessage();
 
     @Override
-    public void onResolve(HitResult hit, Level world, @Nullable LivingEntity shooter, SpellStats stats, SpellContext context, SpellResolver resolver) {
-        if (!(world instanceof ServerLevel level)) return;
+    public void onResolve(
+            HitResult hit,
+            Level world,
+            @Nullable LivingEntity shooter,
+            SpellStats stats,
+            SpellContext context,
+            SpellResolver resolver) {
+        if (!(world instanceof ServerLevel level)) {
+            return;
+        }
         Vec3 location = hit.getLocation();
         BlockPos fluidPos = null;
         FluidAccess fluids = FluidAccess.none();
@@ -75,13 +84,23 @@ public abstract class ArcaneEffect extends AbstractEffect {
             location = ehr.getEntity().position();
         }
         double reach = 1.5 + stats.getAoeMultiplier();
-        List<ItemEntity> entities = level.getEntitiesOfClass(ItemEntity.class, new AABB(location, location).inflate(reach));
+        List<ItemEntity> entities =
+                level.getEntitiesOfClass(ItemEntity.class, new AABB(location, location).inflate(reach));
         int budget = 8 + 8 * stats.getBuffCount(AugmentAOE.INSTANCE);
         HeatCondition heat = usesHeat() ? suppliedHeat(stats, context) : HeatCondition.NONE;
         Work work = new Work(level, location, new ItemPool(entities), fluids, fluidPos, heat, budget);
         int ran = perform(work, shooter, stats, context);
         if (ran > 0) {
-            level.sendParticles(ParticleTypes.ENCHANT, location.x, location.y + 0.5, location.z, 12, reach / 2, 0.3, reach / 2, 0.5);
+            level.sendParticles(
+                    ParticleTypes.ENCHANT,
+                    location.x,
+                    location.y + 0.5,
+                    location.z,
+                    12,
+                    reach / 2,
+                    0.3,
+                    reach / 2,
+                    0.5);
         } else if (shooter instanceof Player player) {
             player.displayClientMessage(Component.translatable(nothingMessage()), true);
         }
@@ -90,12 +109,16 @@ public abstract class ArcaneEffect extends AbstractEffect {
     /** Superheat augment: superheated. Otherwise a Smelt straight after this glyph (which it then uses up): heated. */
     protected static HeatCondition suppliedHeat(SpellStats stats, SpellContext context) {
         AbstractSpellPart superheat = GlyphRegistry.getSpellPart(SUPERHEAT);
-        if (superheat instanceof AbstractAugment aug && stats.hasBuff(aug)) return HeatCondition.SUPERHEATED;
+        if (superheat instanceof AbstractAugment aug && stats.hasBuff(aug)) {
+            return HeatCondition.SUPERHEATED;
+        }
         int index = context.getCurrentIndex();
         while (context.hasNextPart()) {
             AbstractSpellPart next = context.nextPart();
             if (next instanceof AbstractEffect) {
-                if (next == EffectSmelt.INSTANCE) return HeatCondition.HEATED;
+                if (next == EffectSmelt.INSTANCE) {
+                    return HeatCondition.HEATED;
+                }
                 break;
             }
         }
@@ -106,7 +129,9 @@ public abstract class ArcaneEffect extends AbstractEffect {
     @Override
     protected Set<AbstractAugment> getCompatibleAugments() {
         Set<AbstractAugment> set = new HashSet<>(augmentSetOf(AugmentAOE.INSTANCE));
-        if (usesHeat() && GlyphRegistry.getSpellPart(SUPERHEAT) instanceof AbstractAugment aug) set.add(aug);
+        if (usesHeat() && GlyphRegistry.getSpellPart(SUPERHEAT) instanceof AbstractAugment aug) {
+            set.add(aug);
+        }
         return set;
     }
 

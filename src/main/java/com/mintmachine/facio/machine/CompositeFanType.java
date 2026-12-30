@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 /** Several fan processing types tried in order, for one Whirl pairing (two mods' freezing fans, say). */
 public final class CompositeFanType implements FanProcessingType {
     private final List<FanProcessingType> types;
@@ -23,9 +25,13 @@ public final class CompositeFanType implements FanProcessingType {
     }
 
     /** The first of the types that can process this stack, or null. */
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     public FanProcessingType childFor(ItemStack stack, Level level) {
-        for (FanProcessingType t : types) if (t.canProcess(stack, level)) return t;
+        for (FanProcessingType t : types) {
+            if (t.canProcess(stack, level)) {
+                return t;
+            }
+        }
         return null;
     }
 
@@ -41,13 +47,21 @@ public final class CompositeFanType implements FanProcessingType {
 
     @Override
     public boolean canProcess(ItemStack stack, Level level) {
-        for (FanProcessingType t : types) if (t.canProcess(stack, level)) return true;
+        for (FanProcessingType t : types) {
+            if (t.canProcess(stack, level)) {
+                return true;
+            }
+        }
         return false;
     }
 
     @Override
     public List<ItemStack> process(ItemStack stack, Level level) {
-        for (FanProcessingType t : types) if (t.canProcess(stack, level)) return t.process(stack, level);
+        for (FanProcessingType t : types) {
+            if (t.canProcess(stack, level)) {
+                return t.process(stack, level);
+            }
+        }
         return null;
     }
 

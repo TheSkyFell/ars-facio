@@ -27,16 +27,28 @@ public abstract class WhirlMixin {
     private static final ThreadLocal<SpellContext> arsfacio$context = new ThreadLocal<>();
 
     @Inject(method = "resolve", at = @At("HEAD"), require = 0)
-    private void arsfacio$remember(Vec3 position, Level world, LivingEntity shooter, SpellStats spellStats,
-                                      SpellContext spellContext, SpellResolver resolver, CallbackInfoReturnable<?> cir) {
+    private void arsfacio$remember(
+            Vec3 position,
+            Level world,
+            LivingEntity shooter,
+            SpellStats spellStats,
+            SpellContext spellContext,
+            SpellResolver resolver,
+            CallbackInfoReturnable<?> cir) {
         arsfacio$context.set(spellContext);
     }
 
-    @ModifyVariable(method = "resolve", at = @At(value = "NEW", target = "com/zeroregard/ars_technica/entity/ArcaneWhirlEntity"), ordinal = 0, require = 0)
+    @ModifyVariable(
+            method = "resolve",
+            at = @At(value = "NEW", target = "com/zeroregard/ars_technica/entity/ArcaneWhirlEntity"),
+            ordinal = 0,
+            require = 0)
     private FanProcessingType arsfacio$moreFans(FanProcessingType type) {
         SpellContext context = arsfacio$context.get();
         arsfacio$context.remove();
-        if (type != null || context == null) return type;
+        if (type != null || context == null) {
+            return type;
+        }
         FanProcessingType extra = WhirlCatalysts.INSTANCE.pick(context, (AbstractSpellPart) (Object) this);
         return extra != null ? extra : type;
     }
